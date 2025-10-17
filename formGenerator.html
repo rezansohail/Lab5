@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dynamic Form Fields</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: rgb(228, 241, 170);
+      padding: 30px;
+    }
+    .container {
+      width: 60%;
+      margin: 0 auto;
+      border: 10px solid rgb(5, 75, 51);
+      border-radius: 0 20px 0 20px;
+      background: #fff;
+      padding: 30px;
+    }
+    button {
+      padding: 10px 15px;
+      background-color: #05473c;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      margin: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #10d885;
+      color: black;
+    }
+    input, select {
+      display: block;
+      margin: 15px 0;
+      padding: 10px;
+      width: 90%;
+      border: 2px solid rgb(11, 172, 110);
+      border-radius: 5px;
+    }
+    .submit-container {
+      text-align: right;
+      margin-top: 20px;
+    }
+    .invalid {
+      border-color: red;
+    }
+  </style>
+</head>
+<body>
+
+  <h1 style="text-align:center;">Dynamic Form Generator</h1>
+  <div class="container">
+    <div style="text-align:center;">
+      <button onclick="addField('text')">Add Text</button>
+      <button onclick="addField('email')">Add Email</button>
+      <button onclick="addField('dropdown')">Add Dropdown</button>
+    </div>
+
+    <form id="dynamicForm" style="margin-top:20px;">
+      <div id="fieldContainer"></div>
+      <div class="submit-container">
+        <button type="button" onclick="validateForm()">Submit</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const fieldContainer = document.getElementById('fieldContainer');
+
+    function addField(type) {
+      let field;
+      switch (type) {
+        case 'text':
+          field = document.createElement('input');
+          field.type = 'text';
+          field.placeholder = 'Enter text';
+          break;
+        case 'email':
+          field = document.createElement('input');
+          field.type = 'email';
+          field.placeholder = 'Enter email';
+          break;
+        case 'dropdown':
+          field = document.createElement('select');
+          const option1 = document.createElement('option');
+          option1.value = '';
+          option1.text = 'Select an option';
+          const option2 = document.createElement('option');
+          option2.value = 'Option 1';
+          option2.text = 'Option 1';
+          const option3 = document.createElement('option');
+          option3.value = 'Option 2';
+          option3.text = 'Option 2';
+          field.appendChild(option1);
+          field.appendChild(option2);
+          field.appendChild(option3);
+          break;
+        default:
+          return;
+      }
+      fieldContainer.appendChild(field);
+    }
+
+    function validateForm() {
+      const fields = fieldContainer.children;
+      try {
+        for (let field of fields) {
+          field.classList.remove('invalid');
+          if (field.tagName === 'INPUT' && field.type === 'text') {
+            if (field.value.trim() === '') {
+              field.classList.add('invalid');
+              throw new Error('Text field cannot be empty');
+            }
+          } else if (field.tagName === 'INPUT' && field.type === 'email') {
+            var emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            if (!emailPattern.test(field.value)) {
+              field.classList.add('invalid');
+              throw new Error('Invalid email format');
+            }
+          } else if (field.tagName === 'SELECT') {
+            if (field.value === '') {
+              field.classList.add('invalid');
+              throw new Error('Please select a dropdown value');
+            }
+          }
+        }
+        alert('Form submitted successfully!');
+      } catch (error) {
+        alert(error.message);
+      }
+    }
+  </script>
+</body>
+</html>
